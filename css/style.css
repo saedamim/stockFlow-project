@@ -20,6 +20,10 @@
   --text-muted: #64748b;
   --primary: #4f46e5;
   --primary-hover: #4338ca;
+  --primary-light: #a5b4fc;
+  --focus-ring: rgba(99, 102, 241, 0.18);
+  --input-bg: #f8f9ff;              /* very light indigo tint: brighter than plain gray */
+  --input-border: #dfe3f5;
   --success: #16a34a;
   --success-bg: #dcfce7;
   --warning: #b45309;
@@ -52,6 +56,10 @@
   --info-bg: #1e3a8a;
   --info: #93c5fd;
   --muted-bg: #334155;
+  --primary-light: #818cf8;
+  --focus-ring: rgba(129, 140, 248, 0.25);
+  --input-bg: #243049;
+  --input-border: #3b4a66;
   --sidebar-bg: #020617;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
 }
@@ -162,16 +170,39 @@ button { font: inherit; cursor: pointer; }
 
 /* Inputs */
 .input {
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
+  padding: 10px 14px;
+  border: 1.5px solid var(--input-border);
+  border-radius: 10px;
+  background: var(--input-bg);
   color: var(--text);
   font: inherit;
   min-width: 0;
+  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
 }
-.input:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+.input:hover { border-color: var(--primary-light); }
+.input:focus {
+  outline: none;
+  border-color: var(--primary);
+  background-color: var(--surface);
+  box-shadow: 0 0 0 4px var(--focus-ring);   /* soft glow instead of a hard outline */
+}
 .input.invalid { border-color: var(--danger); }
+.input.invalid:focus { box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15); }
+
+/* Dropdowns: remove the browser's default (old-looking) style and draw our own arrow.
+   appearance: none hides the native arrow; the SVG chevron is a background image. */
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;              /* room for the arrow */
+  cursor: pointer;
+  font-weight: 500;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+/* The option list itself is drawn by the browser; this keeps it readable in dark mode */
+select.input option { background: var(--surface); color: var(--text); }
 
 /* Toolbar: search, filters and buttons above each table */
 .toolbar {
