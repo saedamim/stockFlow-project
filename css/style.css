@@ -257,6 +257,20 @@ button.stat-card:hover, button.stat-card.selected { border-color: var(--primary)
 }
 .stock-preview.error { color: var(--danger); border-color: var(--danger); }
 
+/* Orders */
+.order-add-row { display: flex; gap: 8px; }
+.order-add-row select { flex: 1; }
+.order-add-row input { width: 90px; }
+.order-items-table { min-width: 0; }
+.order-total { text-align: right; font-size: 1.1rem; font-weight: 700; margin: 12px 0 18px; }
+.order-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.status-timeline { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
 /* Increase / Decrease toggle */
 .segmented { display: flex; gap: 8px; }
 .segmented label {
@@ -480,6 +494,9 @@ button.stat-card:hover, button.stat-card.selected { border-color: var(--primary)
 @media (max-width: 600px) {
   .content { padding: 14px; }
   .form-grid { grid-template-columns: 1fr; }     /* form fields stack */
+  .order-add-row { flex-wrap: wrap; }
+  .order-add-row select { flex-basis: 100%; }    /* product picker on its own line */
+  .order-add-row input { flex: 1; }
   .toolbar > * { flex: 1 1 100%; }               /* each control full width */
   .stat-value { font-size: 1.5rem; }
   .toast-container { left: 14px; right: 14px; }
