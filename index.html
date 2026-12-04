@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- Makes the layout scale correctly on phones and tablets -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StockFlow – Inventory & Order Management</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Loading state: shown until app.js finishes loading data -->
+  <div id="app-loader" class="app-loader">
+    <div class="spinner"></div>
+    <p>Loading StockFlow...</p>
+  </div>
+
+  <div class="app">
+
+    <!-- ===================== SIDEBAR ===================== -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">📦 StockFlow</div>
+
+      <!-- data-section tells app.js which <section> to show -->
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-section="dashboard">📊 Dashboard</button>
+        <button class="nav-link" data-section="products">🏷️ Products</button>
+        <button class="nav-link" data-section="inventory">📦 Inventory</button>
+        <button class="nav-link" data-section="orders">🧾 Orders</button>
+        <button class="nav-link" data-section="activity">🕒 Activity Log</button>
+      </nav>
+    </aside>
+
+    <!-- Dark overlay behind the sidebar on mobile; clicking it closes the menu -->
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <!-- ===================== MAIN AREA ===================== -->
+    <div class="main">
+
+      <header class="topbar">
+        <!-- Hamburger button: only visible on small screens -->
+        <button id="menu-toggle" class="menu-toggle" aria-label="Open menu">☰</button>
+        <h1 id="page-title" class="page-title">Dashboard</h1>
+        <button id="theme-toggle" class="btn btn-ghost" aria-label="Toggle dark mode">🌙</button>
+      </header>
+
+      <main class="content">
+
+        <!-- ============ A. DASHBOARD ============ -->
+        <section id="section-dashboard" class="section active">
+          <div id="low-stock-alert" class="alert alert-warning hidden"></div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <span class="stat-label">Total Products</span>
+              <span id="stat-products" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Orders</span>
+              <span id="stat-orders" class="stat-value">0</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Total Revenue</span>
+              <span id="stat-revenue" class="stat-value">$0.00</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Low-Stock Products</span>
+              <span id="stat-lowstock" class="stat-value">0</span>
+            </div>
+          </div>
+
+          <div class="panels-grid">
+            <div class="panel">
+              <h2 class="panel-title">Recent Orders</h2>
+              <div id="recent-orders"></div>
+            </div>
+            <div class="panel">
+              <h2 class="panel-title">Top-Selling Products</h2>
+              <div id="top-products"></div>
+            </div>
+            <div class="panel">
+              <h2 class="panel-title">Low-Stock Products</h2>
+              <div id="low-stock-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ B. PRODUCTS ============ -->
+        <section id="section-products" class="section">
+          <div class="toolbar">
+            <input id="product-search" type="search" class="input" placeholder="Search by name or SKU...">
+            <select id="category-filter" class="input">
+              <option value="all">All categories</option>
+            </select>
+            <select id="product-sort" class="input">
+              <option value="newest">Newest first</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+              <option value="stock-asc">Stock: Low → High</option>
+              <option value="stock-desc">Stock: High → Low</option>
+            </select>
+            <button id="add-product-btn" class="btn btn-primary">+ Add Product</button>
+            <button id="import-csv-btn" class="btn btn-ghost">Import CSV</button>
+            <button id="export-products-btn" class="btn btn-ghost">Export CSV</button>
+            <input id="import-csv-input" type="file" accept=".csv" hidden>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Name</th><th>SKU</th><th>Category</th>
+                  <th>Price</th><th>Stock</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+          <div id="products-empty" class="empty-state hidden"></div>
+        </section>
+
+        <!-- ============ C. INVENTORY ============ -->
+        <section id="section-inventory" class="section">
+          <div class="toolbar">
+            <input id="inventory-search" type="search" class="input" placeholder="Search products...">
+            <select id="inventory-filter" class="input">
+              <option value="all">All stock levels</option>
+              <option value="in">In stock</option>
+              <option value="low">Low stock</option>
+              <option value="out">Out of stock</option>
+            </select>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Product</th><th>SKU</th><th>Stock</th>
+                  <th>Threshold</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody"></tbody>
+            </table>
+          </div>
+          <div id="inventory-empty" class="empty-state hidden"></div>
+
+          <h2 class="section-subtitle">Stock Adjustment History</h2>
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Product</th><th>Type</th><th>Qty</th>
+                  <th>Before → After</th><th>Reason</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+          <div id="history-empty" class="empty-state hidden"></div>
+        </section>
+
+        <!-- ============ D. ORDERS ============ -->
+        <section id="section-orders" class="section">
+          <div class="toolbar">
+            <input id="order-search" type="search" class="input" placeholder="Search by order ID or customer...">
+            <select id="order-status-filter" class="input">
+              <option value="all">All statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <button id="new-order-btn" class="btn btn-primary">+ New Order</button>
+            <button id="export-orders-btn" class="btn btn-ghost">Export CSV</button>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Order ID</th><th>Customer</th><th>Items</th>
+                  <th>Total</th><th>Status</th><th>Date</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+          <div id="orders-empty" class="empty-state hidden"></div>
+        </section>
+
+        <!-- ============ E. ACTIVITY LOG ============ -->
+        <section id="section-activity" class="section">
+          <div class="toolbar">
+            <select id="activity-filter" class="input">
+              <option value="all">All activity</option>
+              <option value="PRODUCT">Products</option>
+              <option value="INVENTORY">Inventory</option>
+              <option value="ORDER">Orders</option>
+            </select>
+          </div>
+          <ul id="activity-list" class="activity-list"></ul>
+          <div id="activity-empty" class="empty-state hidden"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================== SHARED UI ===================== -->
+
+  <!-- One reusable modal: JS fills in the title and body (product form, order form, etc.) -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button id="modal-close" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Confirmation dialog for destructive actions (delete, cancel order) -->
+  <div id="confirm-modal" class="modal hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-box modal-small">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="btn btn-ghost">No, go back</button>
+        <button id="confirm-ok" class="btn btn-danger">Yes, continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success / error messages appear here -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!--
+    Script ORDER matters: each file uses functions from the files above it.
+    storage → utils → activity → feature modules → app (starts everything)
+  -->
+  <script src="js/storage.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/activity.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/orders.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

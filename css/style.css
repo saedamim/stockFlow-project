@@ -1,0 +1,5 @@
+/* Temporary minimal styles — full responsive design comes in Part 1 */
+.hidden { display: none !important; }
+.section { display: none; }
+.section.active { display: block; }
+.app-loader { display: none; }
