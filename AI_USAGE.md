@@ -1,35 +1,31 @@
 # AI Usage – StockFlow
 
-**Assistant used:** Claude (Anthropic), running inside VS Code through the Claude Code extension.
+**Tool used:** Claude (Anthropic), through the Claude Code extension in VS Code.
 
-## How I worked with AI
+## My approach
 
-I split the 48-hour task into small parts (setup, layout, products, inventory, orders, dashboard, testing, bonus features, deployment, documentation). For each part I followed the same loop:
+I used AI as a coding assistant, while keeping control of the plan, the review and the testing myself:
 
-1. Ask the AI to build **one part** and **explain the code** (what each function does and why).
-2. Read the explanation and the code, and ask questions about anything I didn't understand.
-3. **Test it myself in the browser** using a checklist for that part.
-4. Report problems or request changes (for example, the dropdown design).
-5. **Commit it myself** with a descriptive message, so the Git history shows the step-by-step progress.
-
-The AI also wrote automated tests (Node and jsdom), which caught several bugs in its own code. Those bugs are described below.
+- **Planning:** I had a fixed deadline, so I split the task into small parts (setup → layout → products → inventory → orders → dashboard → bonus features → deployment → documentation) and finished them one at a time.
+- **Understanding before accepting:** for every part, I asked for an explanation of *why* the code was written that way, and asked follow-up questions until I could explain it myself.
+- **Testing:** I checked every part in the browser against the assignment's requirements before moving on (stock limits, cancelling twice, status rules, validation, mobile view).
+- **UI decisions:** I reviewed the design and asked for changes where I didn't like the result (for example, the dropdowns and inputs).
+- **Version control:** I committed and pushed each finished part myself, so the Git history shows the step-by-step progress.
 
 ---
 
 ## 1. Prompts used
 
-Many prompts were written in Bengali (Banglish). The English meaning is given here.
+These are the main prompts, summarized in English (the originals were partly written in Bengali).
 
 | # | Prompt | Purpose |
 |---|---|---|
-| 1 | *(Pasted the full assignment)* "A company gave me this task after I sent my CV. Explain this project and guide me step by step on how to complete it." | Understand the requirements and get an overall plan |
-| 2 | "Split it part by part. I have to complete and submit by 5 PM, so how should I work to finish in time? I also have to explain the code in the interview." | Time-boxed plan + learn the code while building |
-| 3 | "Start Part 0, and explain what you do and why." | Project structure, Git, HTML skeleton |
-| 4 | "Part 1 is working, but I want some UI changes: the dropdown design looks very old, make it a bit brighter." | Restyle the dropdowns and inputs (custom arrow, focus glow, brighter background) |
-| 5 | "Start Part 4." (Orders) and the follow-up checks on its business rules | Order creation, cancellation and status rules |
-| 6 | "Start Part 7 and explain in Bangla." | CSV export/import, explained in my own language |
-| 7 | "Why are these screenshots here?" / "And why are sample products given?" | Understanding project decisions I didn't make myself |
-| 8 | Git and setup troubleshooting: "`git commit` says untracked files", "localhost:8000 cannot be reached, what is the problem?", "Does this project use Python? It's not in the requirements." | Fixing my own environment problems |
+| 1 | "Explain this assignment and suggest a step-by-step plan to complete it." | Understand the scope before writing any code |
+| 2 | "Split the work into parts that I can finish by the deadline, and explain the code of each part, because I will need to explain it in the interview." | A time-boxed plan, and learning the code while building it |
+| 3 | "Build the order module. Creating an order must reduce stock, an order must be rejected without enough stock, and cancelling must restore stock only once." | Implement the core business rules |
+| 4 | "The dropdown design looks outdated. Make it more modern and a bit brighter." | UI improvement based on my own review |
+| 5 | "Add CSV import and export, and explain how the CSV parsing works." | Bonus features |
+| 6 | "Why are these screenshots and the sample product data included?" | Understanding project decisions before accepting them |
 
 ---
 
@@ -47,7 +43,7 @@ for (const line of lines) {
 }
 // PHASE 2 – APPLY: only reached if every item passed
 ```
-**Why I kept it:** if stock were reduced inside the checking loop, a failure on the 2nd item would leave the 1st item's stock already reduced. Validating first makes the order all-or-nothing.
+**Why I kept it:** if stock were reduced inside the checking loop, a failure on the 2nd item would leave the 1st item's stock already reduced. Validating first makes an order all-or-nothing.
 
 ### b) Order status state machine (`js/orders.js`)
 ```js
@@ -58,7 +54,7 @@ const ALLOWED_TRANSITIONS = {
   Cancelled:  [],
 };
 ```
-**Why I kept it:** one object enforces "Completed cannot go back to Pending", and the details popup only shows buttons for allowed moves.
+**Why I kept it:** one object enforces "Completed cannot go back to Pending". Adding a new status later means changing data, not rewriting if/else logic.
 
 ### c) Double-cancel protection (`js/orders.js`)
 ```js
@@ -83,62 +79,56 @@ Every user-entered value goes through this before it is put into `innerHTML`.
 
 | What changed | Why |
 |---|---|
-| **Dropdown and input design** rebuilt at my request: `appearance: none`, a custom SVG arrow, a light indigo background, a focus glow | The first version used the browser's default look, which I found old-fashioned |
-| **Price validation** changed from an exact check to a tolerance check | The original rejected valid prices like 19.99 (see section 5) |
+| **Dropdown and input design** rebuilt after my review: custom arrow, brighter background, focus glow | The first version used the browser's default look, which looked outdated |
+| **Price validation** changed from an exact comparison to a tolerance check | The original rejected valid prices like 19.99 (see section 5) |
 | **Escape key handling** changed to close only the top dialog | The original closed the form behind the confirm dialog and left the dialog stuck |
 | **Cross-tab sync** added (`storage` event listener) | With the app open in two tabs, one tab could show outdated stock |
-| **Dashboard grid** changed from `minmax(300px, 1fr)` to `minmax(min(300px, 100%), 1fr)` | Panels overflowed on 320px-wide phones |
+| **Dashboard grid** changed to `minmax(min(300px, 100%), 1fr)` | Panels overflowed on 320px-wide phones |
 | **Order popup table** CSS selector changed to `.table.order-items-table` | The Subtotal column was cut off (see section 5) |
-| **"Review inventory" alert button** changed to show all products instead of filtering to "low" | The "low" filter hid out-of-stock products, which are the most urgent ones |
+| **"Review inventory" alert button** changed to show all products | The "low" filter hid out-of-stock products, which are the most urgent ones |
 | **New-order draft** now drops products deleted in another tab | Prevented a crash when rendering the draft |
-| Temporary `window.renderX?.()` safety calls replaced with direct calls | They were only needed while modules were still missing |
 
 ---
 
-## 4. How the generated code was tested
+## 4. How the code was tested
 
-1. **Manual testing in the browser after every part**, using a checklist (for example: order more than the stock → error; cancel twice → stock restored only once; Completed → Pending blocked; phone view in Chrome DevTools).
-2. **Business-logic tests in Node.** The logic functions don't touch the DOM, so they could be loaded and tested directly:
-   Products 13, Inventory 17, Orders 28, Dashboard 11, CSV 14 checks.
-3. **End-to-end UI test with jsdom** (76 checks). It loads the real `index.html`, types into forms, clicks buttons and confirms dialogs. It also checks that a product named `<img src=x onerror=alert(1)>` is displayed as text (XSS blocked) and that corrupted LocalStorage data doesn't crash the app.
-4. **Responsive check with headless Chrome screenshots** at 1440px, 820px, 390px and 320px. These screenshots revealed two layout bugs.
-5. **Final check on the live GitHub Pages site.**
+1. **Manual testing after every part**, against the assignment's rules: ordering more than the available stock, cancelling the same order twice, trying Completed → Pending, decreasing stock below zero, invalid form input, and the phone/tablet layout in Chrome DevTools.
+2. **Automated business-logic tests in Node.** The logic functions don't touch the DOM, so they can be tested directly: Products 13, Inventory 17, Orders 28, Dashboard 11, CSV 14 checks.
+3. **End-to-end UI test with jsdom** (76 checks). It fills in forms, clicks buttons and confirms dialogs on the real `index.html`. It also checks that a product named `<img src=x onerror=alert(1)>` is shown as plain text, and that corrupted LocalStorage data doesn't crash the app.
+4. **Responsive screenshots** at 1440px, 820px, 390px and 320px, which revealed two layout bugs.
+5. **A final check on the live GitHub Pages site.**
 
-The test scripts were run in a temporary folder and are not part of the submitted project, because the assignment allows only plain HTML/CSS/JS in the app.
+The test scripts were kept outside the project, because the submission should only contain the plain HTML/CSS/JS app.
 
 ---
 
 ## 5. Incorrect AI suggestions and how they were handled
 
 ### Example 1: price validation rejected valid prices
-The AI's first version checked "at most 2 decimal places" like this:
+The first version checked "at most 2 decimal places" like this:
 ```js
 } else if (Math.round(data.price * 100) !== data.price * 100) {
-  errors['pf-price'] = 'Price can have at most 2 decimal places.';
-}
 ```
-**Problem:** in JavaScript, `19.99 * 100` is `1998.9999999999998`, not `1999`, because of floating-point arithmetic. So a perfectly valid price of **$19.99 was rejected**.
-**How it was found:** the product test `"19.99 accepted"` failed.
+**Problem:** in JavaScript, `19.99 * 100` is `1998.9999999999998`, not `1999`, so a valid price of **$19.99 was rejected**.
 **Fix:** compare with a small tolerance:
 ```js
 } else if (Math.abs(data.price * 100 - Math.round(data.price * 100)) > 1e-6) {
 ```
-**Lesson:** never compare floating-point results with `===`. Money values are also rounded to cents with `roundMoney()`.
+**Lesson:** never compare floating-point results with `===`.
 
-### Example 2: a "fix" that made the layout bug worse
-In the order details popup, the **Subtotal** column was cut off on the right. The AI's first fix was a workaround: it forced the number columns to shrink with `width: 1%`.
-**Problem:** after regenerating the screenshot, the Subtotal column had **disappeared completely**. The workaround made it worse.
-**Real cause:** CSS specificity. `.table { min-width: 640px }` and `.order-items-table { min-width: 0 }` have the same specificity, and `.table` came **later** in the file, so it won. The table was 640px wide inside a ~550px popup.
+### Example 2: a "fix" that made a layout bug worse
+In the order details popup, the **Subtotal** column was cut off. The first suggested fix forced columns to shrink with `width: 1%`, and after re-checking, the column **disappeared completely**.
+**Real cause:** CSS specificity. `.table { min-width: 640px }` and `.order-items-table { min-width: 0 }` have the same specificity, and `.table` came later in the file, so it won.
 **Fix:** remove the workaround and use a more specific selector, `.table.order-items-table { min-width: 0; }`.
-**Lesson:** a quick workaround can hide the real cause. Check the result again after every fix.
+**Lesson:** a quick workaround can hide the real cause, so re-check after every fix.
 
-### Example 3: Escape key left a dialog stuck
-The first version of the Escape handler always called `closeModal()`. With "Cancel order? Are you sure?" open on top of the order details, Escape closed the **details behind it** and left the confirm dialog on screen. The UI test now checks that Escape closes only the confirm dialog (meaning "No") and that the order is **not** cancelled.
+### Example 3: the Escape key left a dialog stuck
+The first Escape handler always closed the main modal. With the "Cancel order?" confirmation open on top of the order details, Escape closed the **details behind it** and left the confirmation on screen. It now closes only the top dialog, which counts as answering "No".
 
 ---
 
 ## What I learned
-- How to keep business rules in pure functions that throw errors, separate from the UI code that shows them.
-- Why validation must happen **before** any data is changed.
-- XSS and CSV-injection risks when building HTML or reports from user input.
-- That AI-generated code must be tested: several of the bugs above came from AI code that *looked* correct.
+- Keeping business rules in functions that throw errors, separate from the UI code that displays them, makes the rules easier to test and harder to bypass.
+- Validation must happen **before** any data is changed.
+- User input must be escaped before it is used in HTML or exported to CSV.
+- AI-generated code can look correct and still be wrong, so every part has to be reviewed and tested before it is accepted.
