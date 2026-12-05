@@ -363,6 +363,8 @@ function openNewOrderForm() {
   /** Redraw the list of added items and the running total. */
   function renderDraft() {
     const container = document.getElementById('of-items');
+    // Drop items whose product was deleted meanwhile (e.g. in another tab)
+    draftItems = draftItems.filter(item => getProductById(item.productId));
     if (draftItems.length === 0) {
       container.innerHTML = '<p class="muted">No products added yet.</p>';
       return;
@@ -532,6 +534,7 @@ async function changeStatusWithConfirm(orderId, newStatus) {
       ? `Order ${order.id} cancelled. Stock restored.`
       : `Order ${order.id} is now ${order.status}.`);
     renderOrders();
+    renderDashboard();   // details can also be opened from the dashboard's "Recent Orders"
     // Refresh the details view if it's open
     if (!document.getElementById('modal').classList.contains('hidden')) openOrderDetails(orderId);
   } catch (err) {

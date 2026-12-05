@@ -224,7 +224,7 @@ select.input option { background: var(--surface); color: var(--text); }
 .stats-grid {
   display: grid;
   /* As many 200px+ columns as fit: 4 on desktop, 2 on tablet, 1 on phone */
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -290,7 +290,7 @@ button.stat-card:hover, button.stat-card.selected { border-color: var(--primary)
 
 .panels-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 .panel {
@@ -312,6 +312,15 @@ button.stat-card:hover, button.stat-card.selected { border-color: var(--primary)
 }
 .list-row:last-child { border-bottom: none; }
 .muted { color: var(--text-muted); font-size: 0.85rem; }
+.list-row.clickable { cursor: pointer; border-radius: 6px; }
+.list-row.clickable:hover { background: var(--surface-2); }
+
+/* Small horizontal bar for top-selling products */
+.bar { height: 6px; background: var(--muted-bg); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+
+.alert { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.alert-action { margin-left: auto; color: inherit; border-color: currentColor; }
 
 /* Tables */
 .table-wrapper {

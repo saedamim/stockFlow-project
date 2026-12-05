@@ -12,16 +12,13 @@ const SECTION_TITLES = {
 /**
  * Which function redraws each section. When you open a section we
  * re-render it, so it always shows the latest LocalStorage data.
- * `window.renderX?.()` means "call it only if it exists": the
- * functions for later parts aren't written yet, and this keeps the
- * app from crashing in the meantime.
  */
 const SECTION_RENDERERS = {
-  dashboard: () => window.renderDashboard?.(),
-  products: () => window.renderProducts?.(),
-  inventory: () => window.renderInventory?.(),
-  orders: () => window.renderOrders?.(),
-  activity: () => renderActivityLog(),
+  dashboard: renderDashboard,
+  products: renderProducts,
+  inventory: renderInventory,
+  orders: renderOrders,
+  activity: renderActivityLog,
 };
 
 /** Show one section, hide the others (single-page app navigation). */
@@ -92,9 +89,36 @@ function initModals() {
     if (e.target.id === 'modal') closeModal();
   });
 
-  // Escape key closes the form modal
+  // Escape key: if the confirm dialog is open, close ONLY that (= answer "No").
+  // Bug found in testing: Escape used to close the form behind the dialog
+  // and leave the dialog stuck on screen.
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Escape') return;
+    const confirmModal = document.getElementById('confirm-modal');
+    if (!confirmModal.classList.contains('hidden')) {
+      document.getElementById('confirm-cancel').click();
+    } else {
+      closeModal();
+    }
+  });
+}
+
+/* ---------------- Sync between browser tabs ---------------- */
+
+/** Name of the section currently shown, e.g. 'orders'. */
+function getActiveSection() {
+  return document.querySelector('.section.active').id.replace('section-', '');
+}
+
+/**
+ * The "storage" event fires when ANOTHER tab changes LocalStorage.
+ * Without this, two open tabs could show different stock levels and
+ * the admin might act on outdated numbers. We simply redraw.
+ */
+function initCrossTabSync() {
+  window.addEventListener('storage', e => {
+    if (!e.key || !e.key.startsWith('sf_')) return;
+    SECTION_RENDERERS[getActiveSection()]();
   });
 }
 
@@ -108,10 +132,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initModals();
   initActivityLog();
 
-  // Later parts will add: initProducts(), initInventory(), initOrders()
-  window.initProducts?.();
-  window.initInventory?.();
-  window.initOrders?.();
+  initProducts();
+  initInventory();
+  initOrders();
+  initDashboard();
+  initCrossTabSync();
 
   showSection('dashboard');
 
