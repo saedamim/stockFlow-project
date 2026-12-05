@@ -136,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initInventory();
   initOrders();
   initDashboard();
+  initCsv();
   initCrossTabSync();
 
   showSection('dashboard');

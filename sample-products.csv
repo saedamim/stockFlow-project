@@ -1,0 +1,5 @@
+name,sku,category,price,stock,lowStockThreshold
+Bluetooth Speaker,ELEC-010,Electronics,45.00,30,5
+"Notebook, Hardcover",STAT-010,Stationery,7.50,150,20
+Running Shoes,CLOT-010,Clothing,79.99,12,4
+Wall Clock,HOME-010,Home,22.00,0,3
